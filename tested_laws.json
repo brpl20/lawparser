@@ -1,0 +1,41 @@
+{
+  "tested": [
+    {
+      "law_id": "lei-8213-1991",
+      "name": "Lei nº 8.213/1991 - Planos de Benefícios da Previdência Social",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l8213cons.htm",
+      "tested_at": "2026-01-13",
+      "tested_by": "parser",
+      "status": "working",
+      "notes": "First law tested, used as reference"
+    },
+    {
+      "law_id": "constituicao-1-1988",
+      "name": "Constituição da República Federativa do Brasil de 1988",
+      "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+      "tested_at": "2026-01-13",
+      "tested_by": "parser",
+      "status": "working",
+      "notes": "Federal Constitution - largest document tested"
+    },
+    {
+      "law_id": "emenda-constitucional-103-2019",
+      "name": "Emenda Constitucional nº 103/2019 - Reforma da Previdência",
+      "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc103.htm",
+      "tested_at": "2026-01-13",
+      "tested_by": "parser",
+      "status": "working",
+      "notes": "Constitutional amendment format"
+    },
+    {
+      "law_id": "lei-complementar-51-1985",
+      "name": "Lei Complementar nº 51/1985 - Aposentadoria do Policial",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp51.htm",
+      "tested_at": "2026-01-13",
+      "tested_by": "parser",
+      "status": "working",
+      "notes": "Complementary law format with modifications"
+    }
+  ],
+  "known_issues": []
+}
