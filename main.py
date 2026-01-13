@@ -73,6 +73,18 @@ def cli():
     pass
 
 
+def _minimal_provision(p) -> dict:
+    """Convert provision to minimal dict, excluding null/empty fields."""
+    d = {"id": p.id, "t": p.text}
+    if p.hierarchy:
+        d["h"] = p.hierarchy
+    if p.modified_by:
+        d["mod"] = p.modified_by.law
+    if p.added_by:
+        d["add"] = p.added_by.law
+    return d
+
+
 @cli.command()
 @click.argument("file_path", type=click.Path(exists=True))
 @click.option("--output", "-o", type=click.Path(), default="output",
@@ -98,38 +110,35 @@ def parse(file_path: str, output: str, encoding: str):
     # Build law ID
     law_id = generate_law_id(law_info["law_type"], law_info["number"], law_info["year"])
 
-    # Create metadata
-    meta = LawMeta(
-        law_id=law_id,
-        law_type=law_info["law_type"],
-        number=law_info["number"],
-        year=law_info["year"],
-        title=meta_raw.get("title") or file_path.stem,
-        description=meta_raw.get("description"),
-        source_url=meta_raw.get("source_url"),
-        encoding_original=encoding,
-    )
-
     # Classify provisions
     provisions = classify_provisions(raw_provisions)
     click.echo(f"  Classified {len(provisions)} provisions")
 
     # Count statuses
-    status_counts = {}
-    for p in provisions:
-        status_counts[p.status.value] = status_counts.get(p.status.value, 0) + 1
-    for status, count in sorted(status_counts.items()):
-        click.echo(f"    - {status}: {count}")
+    in_force = [p for p in provisions if p.status.value == "in_force"]
+    revoked = [p for p in provisions if p.status.value == "revoked"]
+    vetoed = [p for p in provisions if p.status.value == "vetoed"]
 
-    # Build parsed law
-    parsed_law = ParsedLaw(meta=meta, provisions=provisions)
+    click.echo(f"    - in_force: {len(in_force)}")
+    if revoked:
+        click.echo(f"    - revoked: {len(revoked)} (excluded)")
+    if vetoed:
+        click.echo(f"    - vetoed: {len(vetoed)} (excluded)")
 
-    # Write output
+    # Build minimal output (only in_force)
+    output_data = {
+        "id": law_id,
+        "title": re.sub(r"\s+", " ", meta_raw.get("title") or file_path.stem).strip(),
+        "provisions": [_minimal_provision(p) for p in in_force],
+    }
+
+    # Write compact JSON
     output_file = output_dir / f"{law_id}.json"
     with open(output_file, "w", encoding="utf-8") as f:
-        json.dump(parsed_law.model_dump(mode="json"), f, ensure_ascii=False, indent=2, default=str)
+        json.dump(output_data, f, ensure_ascii=False, separators=(",", ":"))
 
-    click.echo(f"  Output: {output_file}")
+    size_kb = output_file.stat().st_size / 1024
+    click.echo(f"  Output: {output_file} ({size_kb:.1f} KB)")
 
     # Update tested laws registry
     _update_tested_laws(law_id, meta_raw.get("title", law_id), meta_raw.get("source_url", ""))
